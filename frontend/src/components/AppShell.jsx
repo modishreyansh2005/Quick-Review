@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
   LayoutGrid,
@@ -46,6 +46,30 @@ export function AppShell({ children, title, subtitle }) {
   const [recentNotifs, setRecentNotifs] = useState([]);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  const [previewCode, setPreviewCode] = useState('');
+
+  useEffect(() => {
+    let active = true;
+    if (!activeBusiness?.id) {
+      setPreviewCode('');
+      return () => {
+        active = false;
+      };
+    }
+    api
+      .listQrCodes(activeBusiness.id)
+      .then((qrs) => {
+        if (!active || !Array.isArray(qrs)) return;
+        const firstActive = qrs.find((q) => q.enabled) || qrs[0];
+        setPreviewCode(firstActive?.code || '');
+      })
+      .catch(() => {
+        if (active) setPreviewCode('');
+      });
+    return () => {
+      active = false;
+    };
+  }, [activeBusiness?.id]);
 
   const handleOpenNotifs = async () => {
     const next = !notifOpen;
@@ -83,11 +107,17 @@ export function AppShell({ children, title, subtitle }) {
     .toUpperCase()
     .slice(0, 2);
 
+  const allSearchItems = [
+    ...NAV_ITEMS,
+    { to: '/settings', label: 'Settings', icon: Settings },
+    { to: '__customer_view__', label: 'Customer View', icon: ExternalLink, isExternal: true },
+  ];
+
   const filteredRoutes = searchQuery.trim()
-    ? [...NAV_ITEMS, { to: '/settings', label: 'Settings', icon: Settings }].filter((i) =>
+    ? allSearchItems.filter((i) =>
         i.label.toLowerCase().includes(searchQuery.toLowerCase())
       )
-    : [...NAV_ITEMS, { to: '/settings', label: 'Settings', icon: Settings }];
+    : allSearchItems;
 
   return (
     <div className="min-h-screen bg-canvas text-ink flex flex-col lg:flex-row">
@@ -125,6 +155,34 @@ export function AppShell({ children, title, subtitle }) {
                 </NavLink>
               );
             })}
+            {previewCode ? (
+              <a
+                href={`/r/${previewCode}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                title="Customer View"
+                aria-label="Customer View"
+                className="group relative h-11 w-11 rounded-full flex items-center justify-center transition-all bg-[#EDF3FE] border border-[#CFE0FC] text-[#1D5FD6] hover:bg-[#E1ECFD]"
+              >
+                <ExternalLink className="h-[18px] w-[18px]" strokeWidth={2} />
+                <span className="pointer-events-none opacity-0 group-hover:opacity-100 absolute left-14 z-40 whitespace-nowrap rounded-xl bg-ink px-2.5 py-1 text-xs font-medium text-white shadow-md transition-opacity">
+                  Customer View
+                </span>
+              </a>
+            ) : (
+              <button
+                type="button"
+                onClick={handleOpenPreview}
+                title="Customer View"
+                aria-label="Customer View"
+                className="group relative h-11 w-11 rounded-full flex items-center justify-center transition-all bg-[#EDF3FE] border border-[#CFE0FC] text-[#1D5FD6] hover:bg-[#E1ECFD]"
+              >
+                <ExternalLink className="h-[18px] w-[18px]" strokeWidth={2} />
+                <span className="pointer-events-none opacity-0 group-hover:opacity-100 absolute left-14 z-40 whitespace-nowrap rounded-xl bg-ink px-2.5 py-1 text-xs font-medium text-white shadow-md transition-opacity">
+                  Customer View
+                </span>
+              </button>
+            )}
           </nav>
         </div>
 
@@ -259,14 +317,26 @@ export function AppShell({ children, title, subtitle }) {
 
           {/* Right Action Controls */}
           <div className="flex items-center gap-2 shrink-0">
-            <button
-              type="button"
-              onClick={handleOpenPreview}
-              className="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-[#EDF3FE] border border-[#CFE0FC] text-[#1D5FD6] hover:bg-[#E1ECFD] px-3.5 py-2 text-xs font-semibold transition-colors"
-            >
-              <ExternalLink className="h-3.5 w-3.5" />
-              Customer View
-            </button>
+            {previewCode ? (
+              <a
+                href={`/r/${previewCode}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-[#EDF3FE] border border-[#CFE0FC] text-[#1D5FD6] hover:bg-[#E1ECFD] px-3.5 py-2 text-xs font-semibold transition-colors whitespace-nowrap"
+              >
+                <ExternalLink className="h-3.5 w-3.5 shrink-0" />
+                Customer View
+              </a>
+            ) : (
+              <button
+                type="button"
+                onClick={handleOpenPreview}
+                className="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-[#EDF3FE] border border-[#CFE0FC] text-[#1D5FD6] hover:bg-[#E1ECFD] px-3.5 py-2 text-xs font-semibold transition-colors whitespace-nowrap"
+              >
+                <ExternalLink className="h-3.5 w-3.5 shrink-0" />
+                Customer View
+              </button>
+            )}
 
             <div className="relative">
               <button
@@ -389,9 +459,17 @@ export function AppShell({ children, title, subtitle }) {
                       key={item.to}
                       type="button"
                       onClick={() => {
-                        navigate(item.to);
                         setSearchOpen(false);
                         setSearchQuery('');
+                        if (item.isExternal) {
+                          if (previewCode) {
+                            window.open(`/r/${previewCode}`, '_blank', 'noopener,noreferrer');
+                          } else {
+                            handleOpenPreview();
+                          }
+                        } else {
+                          navigate(item.to);
+                        }
                       }}
                       className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-ink hover:bg-inset transition-colors"
                     >
@@ -439,6 +517,30 @@ export function AppShell({ children, title, subtitle }) {
                       </NavLink>
                     );
                   })}
+                  {previewCode ? (
+                    <a
+                      href={`/r/${previewCode}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="mt-2 flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-sm font-semibold transition-colors bg-[#EDF3FE] border border-[#CFE0FC] text-[#1D5FD6] hover:bg-[#E1ECFD]"
+                    >
+                      <ExternalLink className="h-4 w-4 shrink-0" />
+                      Customer View
+                    </a>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMobileMenuOpen(false);
+                        handleOpenPreview();
+                      }}
+                      className="w-full mt-2 flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-sm font-semibold transition-colors bg-[#EDF3FE] border border-[#CFE0FC] text-[#1D5FD6] hover:bg-[#E1ECFD]"
+                    >
+                      <ExternalLink className="h-4 w-4 shrink-0" />
+                      Customer View
+                    </button>
+                  )}
                 </nav>
               </div>
               <button
