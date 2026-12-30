@@ -35,7 +35,7 @@ const FREE_TRIAL_PLAN = {
     '1 active dynamic QR code & instant review link',
     'Direct Google Write-a-Review popup flow',
     'Multilingual AI drafts (English, हिन्दी, ગુજરાતી)',
-    'Printable QR standee preview',
+    'Printable QR sticker preview',
     'Live scan & copy analytics',
     'No credit card or auto-charge',
   ],
