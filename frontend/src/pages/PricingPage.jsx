@@ -102,10 +102,10 @@ const PLANS = [
     iconColor: 'text-google-blue',
     cta: 'Book Local SEO',
     pricing: {
-      monthly: { amount: '₹5,999+', perMonth: null, save: null },
-      quarterly: { amount: '₹17,499+', perMonth: '₹5,833/mo', save: 'Save ₹498' },
-      'half-yearly': { amount: '₹33,999+', perMonth: '₹5,667/mo', save: 'Save ₹1,995' },
-      yearly: { amount: '₹65,999+', perMonth: '₹5,500/mo', save: 'Save ₹5,989' },
+      monthly: { amount: '₹5,999', perMonth: null, save: null },
+      quarterly: { amount: '₹17,499', perMonth: '₹5,833/mo', save: 'Save ₹498' },
+      'half-yearly': { amount: '₹33,999', perMonth: '₹5,667/mo', save: 'Save ₹1,995' },
+      yearly: { amount: '₹65,999', perMonth: '₹5,500/mo', save: 'Save ₹5,989' },
     },
     features: [
       'Everything in Profile Management',
@@ -296,7 +296,7 @@ function PricingContent({ isAuthenticated }) {
           })}
         </div>
         <p className="text-[11px] text-ink-muted">
-          Showing <strong>{activePeriod.label}</strong> pricing ({activePeriod.shortLabel}). Local SEO starts from the listed rate depending on competition & locations.
+          Showing <strong>{activePeriod.label}</strong> pricing ({activePeriod.shortLabel}).
         </p>
       </div>
 
