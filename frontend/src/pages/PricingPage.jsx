@@ -126,8 +126,8 @@ const PLANS = [
     badge: 'Best value',
     featured: true,
     icon: Crown,
-    iconBg: 'bg-[#F3EFFE]',
-    iconColor: 'text-[#6D28D9]',
+    iconBg: 'bg-ink',
+    iconColor: 'text-google-sun',
     cta: 'Choose Business Pro',
     tagline: 'Maximum value with up to 5 QR codes, CSV exports, and unlimited AI reply drafts.',
     summary: {
@@ -184,8 +184,8 @@ function PricingContent({ isAuthenticated }) {
   return (
     <div className="space-y-8">
       {/* Exclusive Launch Offer Hero Banner */}
-      <div className="rounded-[28px] border border-[#DDD6FE] bg-gradient-to-br from-[#F6F3FF] via-white to-[#FEF8E3]/60 px-6 py-8 sm:px-10 sm:py-10 text-center shadow-card">
-        <div className="inline-flex items-center gap-1.5 rounded-full bg-[#F3EFFE] border border-[#DDD6FE] px-3.5 py-1 text-[11px] font-bold tracking-wider uppercase text-[#6D28D9] mb-4">
+      <div className="rounded-[28px] border border-[#F3DF98] bg-gradient-to-br from-[#FEF8E3]/70 via-white to-[#EDF3FE]/55 px-6 py-8 sm:px-10 sm:py-10 text-center shadow-card">
+        <div className="inline-flex items-center gap-1.5 rounded-full bg-[#FEF8E3] border border-[#F3DF98] px-3.5 py-1 text-[11px] font-bold tracking-wider uppercase text-[#8A6500] mb-4">
           <Sparkles className="h-3.5 w-3.5" />
           EXCLUSIVE LAUNCH OFFER
         </div>
@@ -195,7 +195,7 @@ function PricingContent({ isAuthenticated }) {
         </h1>
 
         <div className="text-3xl sm:text-5xl font-extrabold tracking-tight text-ink mt-2">
-          Start for Just <span className="text-[#6D28D9]">₹1/Day</span>
+          Start for Just <span className="text-[#1D5FD6]">₹1/Day</span>
         </div>
 
         <p className="text-sm sm:text-base text-ink-muted mt-2.5">
@@ -228,7 +228,7 @@ function PricingContent({ isAuthenticated }) {
                 key={plan.id}
                 className={`rounded-[26px] border p-6 flex flex-col justify-between transition-all bg-white relative ${
                   plan.featured
-                    ? 'border-[#7C3AED] ring-1 ring-[#7C3AED]/70 shadow-xl'
+                    ? 'border-ink ring-1 ring-ink shadow-xl'
                     : 'border-border shadow-card hover:border-ink/25'
                 }`}
               >
@@ -263,7 +263,7 @@ function PricingContent({ isAuthenticated }) {
                     </div>
                     <div
                       className={`text-xs font-semibold mt-1.5 ${
-                        plan.dailyHighlight ? 'text-[#6D28D9]' : 'text-ink-muted'
+                        plan.dailyHighlight ? 'text-[#1D5FD6]' : 'text-ink-muted'
                       }`}
                     >
                       {plan.dailyText}
@@ -297,9 +297,9 @@ function PricingContent({ isAuthenticated }) {
                     isCurrent
                       ? 'bg-[#E9F7EE] text-[#1D6B36] border border-[#C5E8D1]'
                       : plan.featured
-                      ? 'bg-[#6D28D9] text-white hover:bg-[#5B21B6] shadow-pill'
-                      : plan.id === 'quick-trial'
                       ? 'bg-ink text-white hover:bg-ink/90 shadow-pill'
+                      : plan.id === 'quick-trial'
+                      ? 'bg-[#1D6B36] text-white hover:bg-[#17572C] shadow-pill'
                       : 'bg-inset border border-border text-ink hover:bg-border/70'
                   }`}
                 >
@@ -333,7 +333,7 @@ function PricingContent({ isAuthenticated }) {
           </thead>
           <tbody className="divide-y divide-border">
             {PLANS.map((plan) => (
-              <tr key={plan.id} className={plan.featured ? 'bg-[#F6F3FF]/70' : 'hover:bg-inset/50'}>
+              <tr key={plan.id} className={plan.featured ? 'bg-[#FEF8E3]/55' : 'hover:bg-inset/50'}>
                 <td className="py-3.5 pr-4 font-bold text-ink whitespace-nowrap">
                   <div className="inline-flex items-center gap-2">
                     <span>{plan.name}</span>
