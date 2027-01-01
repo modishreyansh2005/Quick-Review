@@ -195,7 +195,7 @@ function PricingContent({ isAuthenticated }) {
         </h1>
 
         <div className="text-3xl sm:text-5xl font-extrabold tracking-tight text-ink mt-2">
-          Start for Just <span className="text-[#1D5FD6]">₹1/Day</span>
+          Start for Just <span className="text-[#1D6B36]">₹1/Day</span>
         </div>
 
         <p className="text-sm sm:text-base text-ink-muted mt-2.5">
