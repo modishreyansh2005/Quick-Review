@@ -3,14 +3,13 @@ import { Link, useNavigate } from 'react-router-dom';
 import {
   Check,
   Sparkles,
+  Zap,
   QrCode,
-  Store,
-  MapPin,
+  TrendingUp,
+  Crown,
   ArrowRight,
   ArrowLeft,
   ShieldCheck,
-  Gift,
-  Clock,
 } from 'lucide-react';
 import { AppShell } from '../components/AppShell';
 import { BrandLogo } from '../components/BrandLogo';
@@ -18,101 +17,133 @@ import { Card, GoogleBadge, Modal } from '../components/UiPrimitives';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 
-const BILLING_PERIODS = [
-  { id: 'monthly', label: 'Monthly', shortLabel: 'per month', months: 1, badge: null },
-  { id: 'quarterly', label: 'Quarterly', shortLabel: 'for 3 months', months: 3, badge: 'Save ~7%' },
-  { id: 'half-yearly', label: 'Half-yearly', shortLabel: 'for 6 months', months: 6, badge: 'Save ~12%' },
-  { id: 'yearly', label: 'Yearly', shortLabel: 'per year', months: 12, badge: 'Best Value' },
-];
-
-const FREE_TRIAL_PLAN = {
-  id: 'free-trial',
-  name: '7-Day Free Trial',
-  price: '₹0',
-  altPrice: 'for 7 days',
-  tagline: 'Try the full QR Review System risk-free before choosing a paid plan. No credit card required.',
-  features: [
-    '1 active dynamic QR code & instant review link',
-    'Direct Google Write-a-Review popup flow',
-    'Multilingual AI drafts (English, हिन्दी, ગુજરાતી)',
-    'Printable QR sticker preview',
-    'Live scan & copy analytics',
-    'No credit card or auto-charge',
-  ],
-};
-
 const PLANS = [
   {
-    id: 'review-system',
-    name: 'Review System',
-    badge: 'Starter',
-    tagline: 'Smart QR review collection, printable standees, and instant low-rating alerts.',
-    summaryWhat: 'Dynamic QR codes, printable standee generator, multilingual drafts & low-rating alerts',
+    id: 'quick-trial',
+    name: 'Quick Trial',
+    originalPrice: null,
+    price: '₹7',
+    period: '/7 days',
+    dailyText: 'Just ₹1/day',
+    dailyHighlight: false,
+    savings: null,
+    badge: null,
+    featured: false,
+    icon: Zap,
+    iconBg: 'bg-[#FEF8E3]',
+    iconColor: 'text-[#B48300]',
+    cta: 'Get Started for ₹7',
+    tagline: '7-day trial. Affordable plans. No long-term commitment required for the trial.',
+    summary: {
+      locations: '1',
+      qrCodes: '1 dynamic QR',
+      scans: 'Up to 50 tracked',
+      analytics: 'Basic dashboard',
+      aiReplies: '—',
+    },
+    features: [
+      '1 business location',
+      '1 dynamic QR code',
+      'Google review collection link',
+      'Downloadable QR code',
+      'Basic dashboard',
+      'Up to 50 tracked scans',
+    ],
+  },
+  {
+    id: 'starter',
+    name: 'Starter',
+    originalPrice: null,
+    price: '₹299',
+    period: '/month',
+    dailyText: 'Approx. ₹10/day',
+    dailyHighlight: false,
+    savings: null,
+    badge: null,
+    featured: false,
     icon: QrCode,
     iconBg: 'bg-[#E9F7EE]',
     iconColor: 'text-google-green',
-    cta: 'Choose Review System',
-    pricing: {
-      monthly: { amount: '₹999', perMonth: null, save: null },
-      quarterly: { amount: '₹2,799', perMonth: '₹933/mo', save: 'Save ₹198' },
-      'half-yearly': { amount: '₹5,299', perMonth: '₹883/mo', save: 'Save ₹695' },
-      yearly: { amount: '₹9,999', perMonth: '₹833/mo', save: 'Save ₹1,989' },
+    cta: 'Choose Starter',
+    tagline: 'Everything a single local business needs for daily Google review collection.',
+    summary: {
+      locations: '1',
+      qrCodes: '1 dynamic QR',
+      scans: 'Unlimited',
+      analytics: 'Basic scan & click',
+      aiReplies: '—',
     },
     features: [
-      'Dynamic QR codes & instant customer review link',
-      'Printable QR standee generator (A5 / table-tent ready)',
-      'Instant alerts when a low-rating review arrives',
-      'Multilingual support (English, हिन्दी, ગુજરાતી)',
-      'Basic scan & destination-click analytics',
+      '1 business location',
+      '1 dynamic review QR code',
+      'Unlimited QR scans',
+      'Printable QR sticker',
+      'English, Hindi & Gujarati support',
+      'Basic scan and click analytics',
     ],
   },
   {
-    id: 'gbp-management',
-    name: 'Profile Management',
-    badge: 'Most Popular',
-    popular: true,
-    tagline: 'Posts, photos, services optimization, and AI-drafted replies the owner approves.',
-    summaryWhat: 'Everything in Review System + weekly GBP posts, photos, services & AI reply workflow',
-    icon: Store,
-    iconBg: 'bg-[#FEF8E3]',
-    iconColor: 'text-[#B48300]',
-    cta: 'Choose Profile Management',
-    pricing: {
-      monthly: { amount: '₹2,499', perMonth: null, save: null },
-      quarterly: { amount: '₹7,199', perMonth: '₹2,400/mo', save: 'Save ₹298' },
-      'half-yearly': { amount: '₹13,999', perMonth: '₹2,333/mo', save: 'Save ₹995' },
-      yearly: { amount: '₹26,999', perMonth: '₹2,250/mo', save: 'Save ₹2,989' },
-    },
-    features: [
-      'Everything in Review System',
-      'Weekly Google Business Profile posts & photo updates',
-      'Full services & business category optimization',
-      'AI-drafted review replies with owner approval workflow',
-      'Priority review inbox & tone customization',
-    ],
-  },
-  {
-    id: 'local-seo',
-    name: 'Local SEO',
-    badge: 'Growth',
-    tagline: 'Google Maps ranking, location pages, citations, and a monthly performance report.',
-    summaryWhat: 'Everything in Profile Management + Maps ranking, location pages & monthly SEO report',
-    icon: MapPin,
+    id: 'growth',
+    name: 'Growth',
+    originalPrice: '₹1,794',
+    price: '₹999',
+    period: '/6 months',
+    dailyText: 'Approx. ₹5.50/day',
+    dailyHighlight: false,
+    savings: 'Save ₹795 (44%)',
+    badge: null,
+    featured: false,
+    icon: TrendingUp,
     iconBg: 'bg-[#EDF3FE]',
     iconColor: 'text-google-blue',
-    cta: 'Book Local SEO',
-    pricing: {
-      monthly: { amount: '₹5,999', perMonth: null, save: null },
-      quarterly: { amount: '₹17,499', perMonth: '₹5,833/mo', save: 'Save ₹498' },
-      'half-yearly': { amount: '₹33,999', perMonth: '₹5,667/mo', save: 'Save ₹1,995' },
-      yearly: { amount: '₹65,999', perMonth: '₹5,500/mo', save: 'Save ₹5,989' },
+    cta: 'Choose Growth',
+    tagline: 'Custom branding, multiple QR codes, and AI review reply drafts for growing businesses.',
+    summary: {
+      locations: '1',
+      qrCodes: 'Up to 3 dynamic',
+      scans: 'Unlimited',
+      analytics: 'Advanced scan',
+      aiReplies: '30 drafts/month',
     },
     features: [
-      'Everything in Profile Management',
-      'Google Maps local pack ranking optimization',
-      'SEO-optimized location & service landing pages',
-      'Local citations, NAP consistency & competitor tracking',
-      'Comprehensive monthly ranking & growth report',
+      'Everything in Starter',
+      'Up to 3 dynamic QR codes',
+      'Custom business review page',
+      'Custom logo and brand colors',
+      'Advanced scan analytics',
+      '30 AI review reply drafts/month',
+    ],
+  },
+  {
+    id: 'business-pro',
+    name: 'Business Pro',
+    originalPrice: '₹3,588',
+    price: '₹1,499',
+    period: '/year',
+    dailyText: 'Just ₹4.11/day',
+    dailyHighlight: true,
+    savings: 'Save ₹2,089 (58%)',
+    badge: 'Best value',
+    featured: true,
+    icon: Crown,
+    iconBg: 'bg-[#F3EFFE]',
+    iconColor: 'text-[#6D28D9]',
+    cta: 'Choose Business Pro',
+    tagline: 'Maximum value with up to 5 QR codes, CSV exports, and unlimited AI reply drafts.',
+    summary: {
+      locations: '1',
+      qrCodes: 'Up to 5 dynamic',
+      scans: 'Unlimited',
+      analytics: 'Advanced dashboard + CSV',
+      aiReplies: 'Unlimited*',
+    },
+    features: [
+      'Everything in Growth',
+      'Up to 5 dynamic QR codes',
+      'Multiple QR sticker templates',
+      'Advanced analytics dashboard',
+      'CSV report export',
+      'Unlimited AI review reply drafts*',
     ],
   },
 ];
@@ -122,360 +153,210 @@ function PricingContent({ isAuthenticated }) {
   const toast = useToast();
   const { user, activeBusiness } = useAuth();
 
-  const [billingPeriod, setBillingPeriod] = useState('monthly');
   const [selectedPlan, setSelectedPlan] = useState(null);
   const [contactPhone, setContactPhone] = useState(activeBusiness?.phone || '');
   const [notes, setNotes] = useState('');
-  const [submittedKey, setSubmittedKey] = useState('');
-
-  const activePeriod = BILLING_PERIODS.find((p) => p.id === billingPeriod) || BILLING_PERIODS[0];
-
-  const handleTrialClick = () => {
-    if (!isAuthenticated) {
-      navigate('/signup?plan=free-trial');
-      return;
-    }
-    setSelectedPlan({
-      id: FREE_TRIAL_PLAN.id,
-      name: FREE_TRIAL_PLAN.name,
-      price: FREE_TRIAL_PLAN.price,
-      altPrice: FREE_TRIAL_PLAN.altPrice,
-      tagline: FREE_TRIAL_PLAN.tagline,
-      periodLabel: '7-Day Free Trial',
-    });
-  };
+  const [submittedPlan, setSubmittedPlan] = useState('');
 
   const handlePlanClick = (plan) => {
-    const tier = plan.pricing[billingPeriod];
     if (!isAuthenticated) {
-      navigate(`/signup?plan=${plan.id}&billing=${billingPeriod}`);
+      navigate(`/signup?plan=${plan.id}`);
       return;
     }
-    setSelectedPlan({
-      id: plan.id,
-      name: plan.name,
-      price: tier.amount,
-      altPrice: activePeriod.shortLabel,
-      tagline: plan.tagline,
-      periodLabel: activePeriod.label,
-    });
+    setSelectedPlan(plan);
   };
 
   const handleConfirmInquiry = (e) => {
     e.preventDefault();
     if (!selectedPlan) return;
-    setSubmittedKey(`${selectedPlan.id}:${selectedPlan.periodLabel}`);
+    setSubmittedPlan(selectedPlan.id);
     toast.success(
-      selectedPlan.id === 'free-trial'
-        ? '7-Day Free Trial requested! Our team will activate your workspace shortly.'
-        : `Request received for ${selectedPlan.name} (${selectedPlan.periodLabel})! Our team will reach out shortly.`
+      selectedPlan.id === 'quick-trial'
+        ? 'Quick Trial (₹7 / 7 days) requested! Our team will activate your workspace shortly.'
+        : `Request received for ${selectedPlan.name} (${selectedPlan.price}${selectedPlan.period})! Our team will reach out shortly.`
     );
     setSelectedPlan(null);
     setNotes('');
   };
 
+  const quickTrialPlan = PLANS[0];
+
   return (
     <div className="space-y-8">
-      {/* Header */}
-      <div className="text-center max-w-2xl mx-auto">
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FEF8E3] border border-[#F3DF98] px-3 py-1 text-xs font-semibold text-[#8A6500] mb-3">
+      {/* Exclusive Launch Offer Hero Banner */}
+      <div className="rounded-[28px] border border-[#DDD6FE] bg-gradient-to-br from-[#F6F3FF] via-white to-[#FEF8E3]/60 px-6 py-8 sm:px-10 sm:py-10 text-center shadow-card">
+        <div className="inline-flex items-center gap-1.5 rounded-full bg-[#F3EFFE] border border-[#DDD6FE] px-3.5 py-1 text-[11px] font-bold tracking-wider uppercase text-[#6D28D9] mb-4">
           <Sparkles className="h-3.5 w-3.5" />
-          Transparent Plans & Pricing
-        </span>
-        <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-ink">
-          Simple pricing for local business growth
+          EXCLUSIVE LAUNCH OFFER
+        </div>
+
+        <h1 className="text-xl sm:text-2xl font-bold text-ink tracking-tight">
+          More Reviews. More Trust. More Customers.
         </h1>
-        <p className="text-sm sm:text-base text-ink-muted mt-2.5 leading-relaxed">
-          Start with a <strong>7-day free trial</strong> — no credit card needed. Upgrade anytime to Review System,
-          Profile Management, or Local SEO.
-        </p>
-      </div>
 
-      {/* 7-Day Free Trial Hero Banner */}
-      <div className="rounded-[28px] border border-[#C5E8D1] bg-gradient-to-br from-[#F2FBF5] via-white to-[#FEF8E3]/55 p-6 sm:p-7 shadow-card">
-        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
-          <div className="space-y-3 max-w-2xl">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E9F7EE] border border-[#B8E3C6] px-3 py-1 text-xs font-bold text-[#1D6B36]">
-                <Gift className="h-3.5 w-3.5" />
-                7-Day Free Trial
-              </span>
-              <span className="inline-flex items-center gap-1 rounded-full bg-white border border-border px-2.5 py-1 text-[11px] font-semibold text-ink-secondary">
-                <Clock className="h-3 w-3 text-ink-muted" />
-                No credit card required
-              </span>
-            </div>
-
-            <div>
-              <h2 className="text-xl sm:text-2xl font-bold text-ink">
-                Try Quick Review free for 7 days
-              </h2>
-              <p className="text-sm text-ink-muted mt-1 leading-relaxed">
-                {FREE_TRIAL_PLAN.tagline}
-              </p>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 pt-1">
-              {FREE_TRIAL_PLAN.features.map((feat) => (
-                <div key={feat} className="flex items-center gap-2 text-xs font-medium text-ink-secondary">
-                  <span className="h-4 w-4 rounded-full bg-[#E9F7EE] flex items-center justify-center shrink-0">
-                    <Check className="h-3 w-3 text-google-green" strokeWidth={2.8} />
-                  </span>
-                  <span>{feat}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <div className="flex flex-col sm:flex-row lg:flex-col items-start sm:items-center lg:items-end justify-between gap-3 shrink-0 lg:min-w-[200px]">
-            <div className="lg:text-right">
-              <div className="text-3xl sm:text-4xl font-bold tracking-tight text-ink tabular-nums">
-                ₹0
-              </div>
-              <div className="text-xs font-medium text-ink-muted">for 7 full days</div>
-            </div>
-
-            <button
-              type="button"
-              onClick={handleTrialClick}
-              className={`w-full sm:w-auto lg:w-full inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-semibold transition-all whitespace-nowrap ${
-                isAuthenticated && submittedKey === 'free-trial:7-Day Free Trial'
-                  ? 'bg-[#E9F7EE] text-[#1D6B36] border border-[#C5E8D1]'
-                  : 'bg-[#1D6B36] text-white hover:bg-[#17572C] shadow-pill'
-              }`}
-            >
-              {isAuthenticated && submittedKey === 'free-trial:7-Day Free Trial'
-                ? 'Trial Requested'
-                : 'Start 7-Day Free Trial'}
-              {!(isAuthenticated && submittedKey === 'free-trial:7-Day Free Trial') && (
-                <ArrowRight className="h-4 w-4" />
-              )}
-            </button>
-          </div>
+        <div className="text-3xl sm:text-5xl font-extrabold tracking-tight text-ink mt-2">
+          Start for Just <span className="text-[#6D28D9]">₹1/Day</span>
         </div>
-      </div>
 
-      {/* Billing Period Switcher */}
-      <div className="flex flex-col items-center gap-2">
-        <div
-          className="inline-flex flex-wrap items-center justify-center gap-1 rounded-full bg-white border border-border p-1.5 shadow-sm"
-          role="tablist"
-          aria-label="Billing period"
-        >
-          {BILLING_PERIODS.map((period) => {
-            const active = billingPeriod === period.id;
-            return (
-              <button
-                key={period.id}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                onClick={() => setBillingPeriod(period.id)}
-                className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs sm:text-sm font-semibold transition-all whitespace-nowrap ${
-                  active
-                    ? 'bg-ink text-white shadow-pill'
-                    : 'text-ink-secondary hover:text-ink hover:bg-inset'
-                }`}
-              >
-                <span>{period.label}</span>
-                {period.badge && (
-                  <span
-                    className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
-                      active
-                        ? 'bg-[#FDE68A] text-ink'
-                        : period.id === 'yearly'
-                        ? 'bg-[#E9F7EE] text-[#1D6B36]'
-                        : 'bg-inset text-ink-muted'
-                    }`}
-                  >
-                    {period.badge}
-                  </span>
-                )}
-              </button>
-            );
-          })}
-        </div>
-        <p className="text-[11px] text-ink-muted">
-          Showing <strong>{activePeriod.label}</strong> pricing ({activePeriod.shortLabel}).
+        <p className="text-sm sm:text-base text-ink-muted mt-2.5">
+          Grow your business reputation with Quick Review.
         </p>
+
+        <div className="max-w-xl mx-auto border-t border-border/80 mt-6 pt-6 flex flex-col items-center gap-3">
+          <button
+            type="button"
+            onClick={() => handlePlanClick(quickTrialPlan)}
+            className="inline-flex items-center justify-center gap-2 rounded-full bg-ink text-white px-7 py-3.5 text-sm font-semibold hover:bg-ink/90 shadow-pill transition-all"
+          >
+            Get Started for ₹7
+            <ArrowRight className="h-4 w-4" />
+          </button>
+          <p className="text-xs text-ink-muted">
+            7-day trial. Affordable plans. No long-term commitment required for the trial.
+          </p>
+        </div>
       </div>
 
       {/* Pricing Cards Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 items-stretch">
-        {PLANS.map((plan) => {
-          const Icon = plan.icon;
-          const tier = plan.pricing[billingPeriod];
-          const isCurrent = isAuthenticated && submittedKey === `${plan.id}:${activePeriod.label}`;
-          return (
-            <div
-              key={plan.id}
-              className={`rounded-[26px] border p-6 flex flex-col justify-between transition-all bg-white ${
-                plan.popular
-                  ? 'border-ink ring-1 ring-ink shadow-xl relative'
-                  : 'border-border shadow-card hover:border-ink/25'
-              }`}
-            >
-              {plan.popular && (
-                <div className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-ink text-white px-3.5 py-1 text-[11px] font-bold shadow-sm whitespace-nowrap">
-                  ★ {plan.badge}
-                </div>
-              )}
-
-              <div>
-                <div className="flex items-center justify-between gap-2 mb-4">
-                  <div className={`h-11 w-11 rounded-2xl ${plan.iconBg} flex items-center justify-center`}>
-                    <Icon className={`h-5 w-5 ${plan.iconColor}`} />
-                  </div>
-                  {!plan.popular && (
-                    <span className="rounded-full bg-inset border border-border px-2.5 py-1 text-[10px] font-bold text-ink-secondary">
-                      {plan.badge}
-                    </span>
-                  )}
-                </div>
-
-                <h2 className="text-xl font-bold text-ink">{plan.name}</h2>
-                <p className="text-xs text-ink-muted mt-1.5 leading-relaxed min-h-[36px]">{plan.tagline}</p>
-
-                <div className="mt-5 pb-5 border-b border-border">
-                  <div className="flex items-baseline gap-2 flex-wrap">
-                    <div className="text-3xl font-bold tracking-tight text-ink tabular-nums">
-                      {tier.amount}
-                    </div>
-                    {tier.save && (
-                      <span className="rounded-full bg-[#E9F7EE] border border-[#C5E8D1] px-2 py-0.5 text-[10px] font-bold text-[#1D6B36]">
-                        {tier.save}
-                      </span>
-                    )}
-                  </div>
-                  <div className="text-xs font-medium text-ink-muted mt-1 flex items-center gap-1.5 flex-wrap">
-                    <span>{activePeriod.shortLabel}</span>
-                    {tier.perMonth && (
-                      <span className="text-ink-secondary font-semibold">· {tier.perMonth} effective</span>
-                    )}
-                  </div>
-                </div>
-
-                <ul className="mt-5 space-y-3">
-                  {plan.features.map((feat) => (
-                    <li key={feat} className="flex items-start gap-2.5 text-sm text-ink-secondary">
-                      <span className="mt-0.5 h-4 w-4 rounded-full bg-[#E9F7EE] flex items-center justify-center shrink-0">
-                        <Check className="h-3 w-3 text-google-green" strokeWidth={2.8} />
-                      </span>
-                      <span className="leading-snug">{feat}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => handlePlanClick(plan)}
-                className={`mt-7 w-full inline-flex items-center justify-center gap-2 rounded-full py-3.5 text-sm font-semibold transition-all ${
-                  isCurrent
-                    ? 'bg-[#E9F7EE] text-[#1D6B36] border border-[#C5E8D1]'
-                    : plan.popular
-                    ? 'bg-ink text-white hover:bg-ink/90 shadow-pill'
-                    : 'bg-inset border border-border text-ink hover:bg-border/70'
+      <div className="space-y-3">
+        <div className="grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-4 gap-5 items-stretch">
+          {PLANS.map((plan) => {
+            const Icon = plan.icon;
+            const isCurrent = isAuthenticated && submittedPlan === plan.id;
+            return (
+              <div
+                key={plan.id}
+                className={`rounded-[26px] border p-6 flex flex-col justify-between transition-all bg-white relative ${
+                  plan.featured
+                    ? 'border-[#7C3AED] ring-1 ring-[#7C3AED]/70 shadow-xl'
+                    : 'border-border shadow-card hover:border-ink/25'
                 }`}
               >
-                {isCurrent ? 'Selected Plan' : plan.cta}
-                {!isCurrent && <ArrowRight className="h-4 w-4" />}
-              </button>
-            </div>
-          );
-        })}
-      </div>
+                <div>
+                  {/* Card Header Row */}
+                  <div className="flex items-center justify-between gap-2 mb-4">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <div className={`h-10 w-10 rounded-2xl ${plan.iconBg} flex items-center justify-center shrink-0`}>
+                        <Icon className={`h-5 w-5 ${plan.iconColor}`} />
+                      </div>
+                      <h2 className="text-lg font-bold text-ink truncate">{plan.name}</h2>
+                    </div>
+                    {plan.badge && (
+                      <span className="rounded-full bg-[#E9F7EE] border border-[#B8E3C6] px-2.5 py-1 text-[10px] font-bold text-[#1D6B36] whitespace-nowrap shrink-0">
+                        {plan.badge}
+                      </span>
+                    )}
+                  </div>
 
-      {/* Billing Period Comparison Matrix */}
-      <Card className="p-6 overflow-x-auto">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
-          <div>
-            <h3 className="text-base font-bold text-ink">Full Billing Period Comparison</h3>
-            <p className="text-xs text-ink-muted mt-0.5">
-              Tap any row to switch the plan cards above.
-            </p>
-          </div>
-          <span className="inline-flex items-center gap-1 rounded-full bg-[#E9F7EE] border border-[#C5E8D1] px-2.5 py-1 text-[11px] font-semibold text-[#1D6B36] w-fit">
-            <Gift className="h-3 w-3" /> 7-Day Free Trial: ₹0
-          </span>
-        </div>
+                  {/* Pricing Block */}
+                  <div className="pb-5 border-b border-border min-h-[126px] flex flex-col justify-end">
+                    {plan.originalPrice && (
+                      <div className="text-sm font-medium text-ink-muted line-through tabular-nums mb-0.5">
+                        {plan.originalPrice}
+                      </div>
+                    )}
+                    <div className="flex items-baseline gap-1 flex-wrap">
+                      <span className="text-3xl sm:text-4xl font-bold tracking-tight text-ink tabular-nums">
+                        {plan.price}
+                      </span>
+                      <span className="text-sm font-medium text-ink-muted">{plan.period}</span>
+                    </div>
+                    <div
+                      className={`text-xs font-semibold mt-1.5 ${
+                        plan.dailyHighlight ? 'text-[#6D28D9]' : 'text-ink-muted'
+                      }`}
+                    >
+                      {plan.dailyText}
+                    </div>
+                    {plan.savings && (
+                      <div className="mt-2">
+                        <span className="inline-flex items-center rounded-full bg-[#E9F7EE] border border-[#C5E8D1] px-2.5 py-0.5 text-[11px] font-bold text-[#1D6B36]">
+                          {plan.savings}
+                        </span>
+                      </div>
+                    )}
+                  </div>
 
-        <table className="w-full text-sm min-w-[540px]">
-          <thead>
-            <tr className="text-left text-[11px] font-bold uppercase tracking-wide text-ink-muted border-b border-border">
-              <th className="pb-3 pr-4">Billing period</th>
-              <th className="pb-3 px-4 text-right">Review System</th>
-              <th className="pb-3 px-4 text-right">Profile Management</th>
-              <th className="pb-3 pl-4 text-right">Local SEO</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-border">
-            {BILLING_PERIODS.map((period) => {
-              const active = billingPeriod === period.id;
-              return (
-                <tr
-                  key={period.id}
-                  onClick={() => setBillingPeriod(period.id)}
-                  className={`cursor-pointer transition-colors ${
-                    active ? 'bg-[#FEF8E3]/65' : 'hover:bg-inset/70'
+                  {/* Features */}
+                  <ul className="mt-5 space-y-3">
+                    {plan.features.map((feat) => (
+                      <li key={feat} className="flex items-start gap-2.5 text-sm text-ink-secondary">
+                        <span className="mt-0.5 h-4 w-4 rounded-full bg-[#E9F7EE] flex items-center justify-center shrink-0">
+                          <Check className="h-3 w-3 text-google-green" strokeWidth={2.8} />
+                        </span>
+                        <span className="leading-snug">{feat}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => handlePlanClick(plan)}
+                  className={`mt-7 w-full inline-flex items-center justify-center gap-2 rounded-full py-3.5 text-sm font-semibold transition-all whitespace-nowrap ${
+                    isCurrent
+                      ? 'bg-[#E9F7EE] text-[#1D6B36] border border-[#C5E8D1]'
+                      : plan.featured
+                      ? 'bg-[#6D28D9] text-white hover:bg-[#5B21B6] shadow-pill'
+                      : plan.id === 'quick-trial'
+                      ? 'bg-ink text-white hover:bg-ink/90 shadow-pill'
+                      : 'bg-inset border border-border text-ink hover:bg-border/70'
                   }`}
                 >
-                  <td className="py-3.5 pr-4 font-bold text-ink">
-                    <div className="inline-flex items-center gap-2">
-                      <span>{period.label}</span>
-                      {period.id === 'yearly' && (
-                        <span className="rounded-full bg-[#E9F7EE] border border-[#C5E8D1] px-2 py-0.5 text-[10px] font-bold text-[#1D6B36]">
-                          Best Value
-                        </span>
-                      )}
-                      {active && (
-                        <span className="rounded-full bg-ink text-white px-2 py-0.5 text-[9px] font-bold uppercase">
-                          Selected
-                        </span>
-                      )}
-                    </div>
-                  </td>
-                  <td className="py-3.5 px-4 text-right font-semibold text-ink tabular-nums">
-                    {PLANS[0].pricing[period.id].amount}
-                  </td>
-                  <td className="py-3.5 px-4 text-right font-semibold text-ink tabular-nums">
-                    {PLANS[1].pricing[period.id].amount}
-                  </td>
-                  <td className="py-3.5 pl-4 text-right font-semibold text-ink tabular-nums">
-                    {PLANS[2].pricing[period.id].amount}
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </Card>
+                  {isCurrent ? 'Selected Plan' : plan.cta}
+                  {!isCurrent && <ArrowRight className="h-4 w-4 shrink-0" />}
+                </button>
+              </div>
+            );
+          })}
+        </div>
 
-      {/* Quick Service Summary */}
+        <p className="text-[11px] text-ink-muted text-right pr-1">
+          *Fair usage policy applies to unlimited AI review reply drafts.
+        </p>
+      </div>
+
+      {/* Side-by-Side Plan Comparison Table */}
       <Card className="p-6 overflow-x-auto">
-        <h3 className="text-base font-bold text-ink mb-4">Quick Service Summary</h3>
-        <table className="w-full text-sm min-w-[540px]">
+        <h3 className="text-base font-bold text-ink mb-4">Quick Plan Comparison</h3>
+        <table className="w-full text-sm min-w-[680px]">
           <thead>
             <tr className="text-left text-[11px] font-bold uppercase tracking-wide text-ink-muted border-b border-border">
-              <th className="pb-3 pr-4">Service</th>
-              <th className="pb-3 pr-4">What the client gets</th>
-              <th className="pb-3 text-right">{activePeriod.label} price</th>
+              <th className="pb-3 pr-4">Plan</th>
+              <th className="pb-3 px-3">Price</th>
+              <th className="pb-3 px-3">Daily Cost</th>
+              <th className="pb-3 px-3">QR Codes</th>
+              <th className="pb-3 px-3">Scans</th>
+              <th className="pb-3 px-3">Analytics</th>
+              <th className="pb-3 pl-3 text-right">AI Reply Drafts</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-border">
-            <tr>
-              <td className="py-3.5 pr-4 font-bold text-ink">7-Day Free Trial</td>
-              <td className="py-3.5 pr-4 text-ink-secondary">
-                1 QR code, direct Google popup flow, multilingual drafts & basic analytics (no card needed)
-              </td>
-              <td className="py-3.5 text-right font-bold text-[#1D6B36] whitespace-nowrap">₹0 / 7 days</td>
-            </tr>
             {PLANS.map((plan) => (
-              <tr key={plan.id}>
-                <td className="py-3.5 pr-4 font-bold text-ink">{plan.name}</td>
-                <td className="py-3.5 pr-4 text-ink-secondary">{plan.summaryWhat}</td>
-                <td className="py-3.5 text-right font-bold text-ink whitespace-nowrap tabular-nums">
-                  {plan.pricing[billingPeriod].amount}
+              <tr key={plan.id} className={plan.featured ? 'bg-[#F6F3FF]/70' : 'hover:bg-inset/50'}>
+                <td className="py-3.5 pr-4 font-bold text-ink whitespace-nowrap">
+                  <div className="inline-flex items-center gap-2">
+                    <span>{plan.name}</span>
+                    {plan.badge && (
+                      <span className="rounded-full bg-[#E9F7EE] border border-[#B8E3C6] px-2 py-0.5 text-[10px] font-bold text-[#1D6B36]">
+                        {plan.badge}
+                      </span>
+                    )}
+                  </div>
+                </td>
+                <td className="py-3.5 px-3 font-semibold text-ink whitespace-nowrap tabular-nums">
+                  {plan.originalPrice && (
+                    <span className="text-xs text-ink-muted line-through mr-1.5">{plan.originalPrice}</span>
+                  )}
+                  {plan.price}
+                  <span className="text-xs font-normal text-ink-muted">{plan.period}</span>
+                </td>
+                <td className="py-3.5 px-3 text-ink-secondary whitespace-nowrap">{plan.dailyText}</td>
+                <td className="py-3.5 px-3 text-ink-secondary whitespace-nowrap">{plan.summary.qrCodes}</td>
+                <td className="py-3.5 px-3 text-ink-secondary whitespace-nowrap">{plan.summary.scans}</td>
+                <td className="py-3.5 px-3 text-ink-secondary whitespace-nowrap">{plan.summary.analytics}</td>
+                <td className="py-3.5 pl-3 text-right font-semibold text-ink whitespace-nowrap">
+                  {plan.summary.aiReplies}
                 </td>
               </tr>
             ))}
@@ -490,13 +371,13 @@ function PricingContent({ isAuthenticated }) {
         </span>
       </div>
 
-      {/* Upgrade / Free Trial Modal for Signed-In Users */}
+      {/* Activation Modal for Signed-In Users */}
       <Modal
         open={Boolean(selectedPlan)}
         onClose={() => setSelectedPlan(null)}
         title={`Activate ${selectedPlan?.name}`}
-        subtitle={`${selectedPlan?.price} ${selectedPlan?.altPrice || ''}${
-          selectedPlan?.periodLabel && selectedPlan?.id !== 'free-trial' ? ` (${selectedPlan.periodLabel})` : ''
+        subtitle={`${selectedPlan?.price || ''}${selectedPlan?.period || ''}${
+          selectedPlan?.savings ? ` · ${selectedPlan.savings}` : ''
         } · ${activeBusiness?.name || ''}`}
       >
         <form onSubmit={handleConfirmInquiry} className="space-y-4">
@@ -527,7 +408,7 @@ function PricingContent({ isAuthenticated }) {
               rows={2}
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              placeholder="Tell us how many branches or locations you manage..."
+              placeholder="Tell us how many QR codes or branches you need..."
               className="w-full rounded-2xl border border-border bg-inset/60 px-4 py-2.5 text-sm outline-none focus:bg-white focus:border-ink resize-none"
             />
           </div>
@@ -543,7 +424,7 @@ function PricingContent({ isAuthenticated }) {
               type="submit"
               className="rounded-full bg-ink text-white px-5 py-2 text-sm font-semibold hover:bg-ink/90 shadow-pill"
             >
-              {selectedPlan?.id === 'free-trial' ? 'Start 7-Day Free Trial' : 'Confirm Plan Request'}
+              {selectedPlan?.id === 'quick-trial' ? 'Get Started for ₹7' : 'Confirm Plan Request'}
             </button>
           </div>
         </form>
